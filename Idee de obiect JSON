@@ -1,0 +1,13 @@
+{
+  "project_metadata": { "theme": "corporate_blue", "ratio": "16:9" },
+  "scenes": [
+    {
+      "scene_number": 1,
+      "script": "Învață rapid Python în doar 5 pași simpli.",
+      "on_screen_text": "Python în 5 Pași",
+      "keyword": "programming",
+      "audio_path": "assets/audio/s1.mp3",
+      "duration": 5.2
+    }
+  ]
+}
