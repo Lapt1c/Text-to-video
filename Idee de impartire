@@ -1,0 +1,7 @@
+Colegul "Logic" (NLP): El se va ocupa de cum "gândește" aplicația. Va scrie instrucțiunile pentru AI ca să transforme textul lung în 5-8 scene scurte.
+
+Colegul "Tehnic/Backend" (Audio & Data): El se va ocupa de transformarea textului în sunet. Va lua ce îi dă primul coleg și va genera fișierele audio.
+
+Colegul "Vizual" (Video Engine): El e cel care va scrie codul care "lipește" sunetul de imagini. El va folosi o librărie numită MoviePy.
+
+Colegul "Interfață/UX" (Interfața): El face site-ul unde utilizatorul pune textul și apasă "Generate". Recomandă-i să folosească Streamlit (se învață în 2 ore).
