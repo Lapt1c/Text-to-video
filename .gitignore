@@ -71,6 +71,12 @@ instance/
 # Scrapy stuff:
 .scrapy
 
+# Proiect specific
+assets/temp/
+assets/audio/scene_*.mp3
+output/
+*.mp4
+
 # Sphinx documentation
 docs/_build/
 
