@@ -14,6 +14,7 @@ modele_salvate/
 build/
 develop-eggs/
 dist/
+idea_vechi/
 downloads/
 eggs/
 .eggs/
