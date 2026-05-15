@@ -1,104 +1,110 @@
 import os
+import json
+import time
 import pandas as pd
 from dotenv import load_dotenv
 from openai import OpenAI
 
-# Încărcăm variabilele din .env (unde ai cheia OPENAI_API_KEY)
 load_dotenv()
 
-# Inițializăm clientul OpenAI (asigură-te că folosești sintaxa din proiectul tău)
-# Dacă folosești clientul clasic: client = OpenAI()
-# Rămânem pe structura ta din apelurile trecute:
-# client.responses.create(...)
-client = OpenAI()
-# 1. LOGICĂ DE DOSAR: Creăm sau verificăm dacă există folderul unde salvăm datele
-N_MOSTE = 1000  # Pune 1000 sau 2000 pentru setul complet de antrenare
+client = OpenAI(
+    base_url="https://api.groq.com/openai/v1",
+    api_key=os.getenv("GROQ_API_KEY")
+)
+
 NUME_DOSAR = "dataset_local"
 CALE_CSV = os.path.join(NUME_DOSAR, "train_data_sintetic.csv")
 
 if not os.path.exists(NUME_DOSAR):
     os.makedirs(NUME_DOSAR)
-    print(f"📁 Dosarul '{NUME_DOSAR}' a fost creat de la zero!")
-else:
-    print(f"📁 Dosarul '{NUME_DOSAR}' există deja. Fișierul va fi suprascris.")
 
-# 2. Listă de nișe/teme pentru a asigura diversitatea datelor (T5 trebuie să vadă de toate)
-nise = [
-    "Tech & Gadgets", "Frumusețe & Skin Care", "Fitness & Nutriție",
-    "Finanțe & Crypto", "Imobiliare", "Auto & Tuning", "Gătit & Rețete",
-    "Travel & Turism", "Modă & Stil", "Gaming & Console"
+TINTA_MOSTRE = 1100
+MOSTRE_PER_BATCH = 5  # <--- Scădem la 5 ca să nu mai taie textul din cauza lungimii!
+
+categorii_subiecte = [
+    "Ghiduri practice WikiHow (ex: cum se repară o priză, cum se cultivă roșiile)",
+    "Descrieri tehnice și auto (ex: review dotări mașini, componente PC)",
+    "Ghiduri de viață și Life Hacks (ex: cum să îți organizezi timpul, cum cureți petele)",
+    "Tutoriale software și tech (ex: cum instalezi Windows, baze de date pentru începători)",
+    "Prezentări de produse și marketing (ex: unelte de bricolaj, electrocasnice)"
 ]
 
-tipuri_video = [
-    "Reclamă agresivă de vânzare directă",
-    "Video educațional de tipul 'Știai că?'",
-    "TikTok viral cu hook puternic",
-    "Review sincer de produs",
-    "Prezentare cinematică de brand"
-]
+inputs_totale = []
+targets_totale = []
 
-inputs = []
-targets = []
+print("🚀 Pornim generarea antiglonț (JSON Mode activat + Batch mic)...")
 
-print(f"🚀 Pornim generarea a {N_MOSTE} de mostre. Stai relaxat...")
+pas = 0
+while len(inputs_totale) < TINTA_MOSTRE:
+    categoria_curenta = categorii_subiecte[pas % len(categorii_subiecte)]
 
-# Generăm în buclă
-for i in range(N_MOSTE):
-    # Alegem dinamic o nișă și un tip de video ca să nu se repete tiparele
-    nisa_curenta = nise[i % len(nise)]
-    tip_curent = tipuri_video[i % len(tipuri_video)]
+    # Pentru JSON Mode, rădăcina trebuie să fie un obiect {}, nu un array [] direct
+    prompt_batch = f"""Generează un obiect JSON care să conțină o listă numită "mostre" cu exact {MOSTRE_PER_BATCH} elemente unice pentru categoria: {categoria_curenta}.
 
-    # Pasul A: Îi cerem mai întâi un subiect/idee de produs în funcție de nișă
-    # (Facem asta ca să avem inputuri ultra-realiste, cum ar fi "Mască de față cu cărbune" sau "Tastatură mecanică RGB")
-    prompt_subiect = f"Dă-mi un singur exemplu scurt de produs sau serviciu pentru nișa '{nisa_curenta}'. Răspunde doar cu numele produsului, maxim 4 cuvinte."
+Fiecare element din listă trebuie să aibă structura exactă:
+{{
+  "input": "generate script for video: [Nume Subiect]",
+  "target": {{
+    "titlu": "[Titlu]",
+    "scenes": [
+      {{
+        "scene_number": 1,
+        "script": "[Descriere acțiune]",
+        "on_screen_text": "[Text video]",
+        "keyword": "[Cuvânt cheie]",
+        "audio_path": "",
+        "duration": 0.0
+      }}
+    ]
+  }}
+}}
+
+REGULI CRUCIALE:
+1. "audio_path" trebuie să fie string gol "".
+2. "duration" trebuie să fie 0.0.
+3. Fiecare target trebuie să aibă între 4 și 6 scene în listă.
+4. Structura de retur TREBUIE să fie obligatoriu: {{"mostre": [...]}}"""
 
     try:
-        res_subiect = client.responses.create(
-            model="gpt-5.4-mini",
-            input=prompt_subiect,
-            store=False
-        )
-        produs = res_subiect.output_text.strip().replace('"', '')
-
-        # Formăm comanda (Inputul pentru T5)
-        input_text = f"generate {tip_curent.lower()} script for video: {produs}"
-
-        # Pasul B: Generăm target-ul formatat special în scene separate prin ###
-        prompt_scenariu = f"""Ești un scenarist profesionist de reclame și clipuri scurte.
-Task-ul tău este să scrii un scenariu complet pentru: '{input_text}'.
-
-REGULI STRICTE DE FORMAT:
-1. Structurează textul în MINIM 4 și MAXIM 6 scene.
-2. Rulează formatul EXACT așa, despărțit prin marcajul ' ### ':
-Scene 1: [descriere acțiune și ce se zice] ### Scene 2: [descriere acțiune] ### Scene 3: ...
-3. NU pune linii noi, NU folosi caractere speciale, NU pune bullet points.
-4. Întoarce doar string-ul continuu cu marcajele ' ### '. Fără introduceri, fără explicații.
-
-Exemplu de output acceptat:
-Scene 1: Close-up cu produsul pe masă și o voce energică ### Scene 2: Cineva folosește produsul și zâmbește ### Scene 3: Detaliu cu logo-ul și text pe ecran."""
-
-        res_scenariu = client.responses.create(
-            model="gpt-5.4-mini",
-            input=prompt_scenariu,
-            store=False
+        # Apelăm Groq forțând JSON Mode prin response_format
+        response = client.chat.completions.create(
+            model="llama-3.3-70b-versatile",
+            messages=[{"role": "user", "content": prompt_batch}],
+            temperature=0.7,
+            response_format={"type": "json_object"}  # <--- Asta îl obligă să returneze JSON valid!
         )
 
-        target_text = res_scenariu.output_text.strip()
+        text_curat = response.choices[0].message.content.strip()
+        date_generate = json.loads(text_curat)
 
-        # Salvăm în liste
-        inputs.append(input_text)
-        targets.append(target_text)
+        # Extragem lista din cheia "mostre"
+        batch_liste = date_generate.get("mostre", [])
 
-        if (i + 1) % 10 == 0:
-            print(f"✅ Am generat {i + 1} / {N_MOSTE} mostre...")
+        for item in batch_liste:
+            if "input" in item and "target" in item:
+                inputs_totale.append(item["input"])
+
+                # Transformăm structura JSON local în text brut pe un singur rând pentru CSV
+                target_compacted = json.dumps(item["target"], ensure_ascii=False)
+                targets_totale.append(target_compacted)
+
+        print(f"⚡ Batch-ul {pas + 1} procesat impecabil! Progres: {len(inputs_totale)} / {TINTA_MOSTRE}")
+
+        # Fiind batch-ul mic, lăsăm doar o secundă pauză, merge brici
+        time.sleep(1)
 
     except Exception as e:
-        print(f"❌ Eroare la mostra {i}: {e}. Mergem mai departe...")
-        continue
+        print(f"⚠️ Eroare temporară la batch-ul {pas + 1}: {e}. Trecem mai departe...")
+        time.sleep(30)
 
-# 3. SUPRASCRIERE/CREARE: Salvăm dataframe-ul direct în folderul creat
-df = pd.DataFrame({"input": inputs, "target": targets})
+    pas += 1
+
+# Salvarea finală în dataframe și export CSV
+df = pd.DataFrame({
+    "input": inputs_totale[:TINTA_MOSTRE],
+    "target": targets_totale[:TINTA_MOSTRE]
+})
+
 df.to_csv(CALE_CSV, index=False, encoding="utf-8")
-
-print(f"\n🎉 GATA! Fișierul a fost salvat cu succes în: '{CALE_CSV}'")
-print(f"Total mostre valide generate: {len(df)}")
+print(f"\n🎉 AM REUȘIT! Dataset-ul salvat complet în: '{CALE_CSV}'")
+print(f"Linii totale în fișier: {len(df)}")
