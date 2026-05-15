@@ -1,0 +1,35 @@
+1. Responsabil NLP & Logică (Arhitectul de Conținut)
+Misiune: Să transforme textul brut al utilizatorului într-o structură logică pe care restul echipei o poate procesa.
+
+Task 1 (Prompt Engineering): Creează un prompt "blindat" pentru LLM (GPT-4) care să forțeze output-ul în format JSON. Trebuie să-i ceară AI-ului: titlu, 5-8 scene, text narativ (pentru voce), text pe ecran (pentru video) și un cuvânt-cheie pentru iconiță.
+
+Task 2 (Segmentare): Implementează logica de curățare a textului. Dacă utilizatorul bagă un text prea scurt sau prea lung, acest coleg trebuie să scrie codul care dă eroare sau ajustează textul.
+
+Task 3 (Keyword Matching): Face o mică funcție care verifică dacă cuvântul-cheie scos de AI există în lista de iconițe pregătită de Persoana 4. Dacă nu există, alege o iconiță generică.
+
+2. Responsabil Backend & Audio (Inginerul de Sunet)
+Misiune: Să transforme textul în sunet și să furnizeze datele de timp necesare sincronizării.
+
+Task 1 (Integrare TTS): Configurează conexiunea cu un API de voce (ex: ElevenLabs sau Google TTS). Trebuie să se asigure că vocea sună natural și nu are pauze ciudate.
+
+Task 2 (Generare și Salvare): Scrie scriptul care ia textul pentru fiecare scenă, îl trimite la API și salvează fișierele audio (scene1.mp3, scene2.mp3 etc.).
+
+Task 3 (Metadata): Aceasta este cea mai importantă sarcină: trebuie să extragă durata exactă (în secunde și milisecunde) a fiecărui fișier audio generat. Fără aceste cifre, video-ul și sunetul nu vor fi sincronizate.
+
+3. Responsabil Video Engine (Maestrul de Asamblare)
+Misiune: Să construiască "motorul" care pune cap la cap imaginile, sunetul și textul.
+
+Task 1 (MoviePy Scripting): Învață și aplică biblioteca MoviePy în Python. Trebuie să creeze o funcție care generează o singură scenă: (Imagine Fundal + Iconiță Centrată + Text Jos).
+
+Task 2 (Sincronizare): Primește duratele de la Persoana 2 și setează durata fiecărui clip video să fie identică cu cea audio.
+
+Task 3 (Concatenare): Scrie codul care "lipește" toate scenele una după alta și adaugă o tranziție de tip fade între ele. La final, exportă fișierul .mp4.
+
+4. Responsabil UI & Assets (Managerul de Resurse)
+Misiune: Să facă produsul să arate bine și să ofere o experiență ușoară utilizatorului.
+
+Task 1 (Asset Management): Căută și descarcă un pachet de 100-200 de iconițe profesionale (stil unitar). Le denumește clar (ex: marketing.png, money.png, user.png) și face lista disponibilă pentru Persoana 1.
+
+Task 2 (Interfața Streamlit): Construiește pagina web simplă unde utilizatorul introduce textul. Trebuie să includă un buton de "Generează" și un player video unde să apară rezultatul final pentru download.
+
+Task 3 (Design Șabloane): Pregătește fișierele de fundal (imagini sau videoclipuri în buclă discretă) și alege fonturile care vor fi folosite în video (trebuie să fie lizibile și moderne).
