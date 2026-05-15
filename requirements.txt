@@ -1,0 +1,21 @@
+# AI Video Animation Tool - Dependente Python
+# Instalare: pip install -r requirements.txt
+
+# ── Video Engine (Persoana 3) ──
+moviepy==2.1.1
+Pillow>=10.0.0
+
+# ── NLP & LLM (Persoana 1) ──
+openai>=1.0.0
+
+# ── Audio TTS (Persoana 2) ──
+elevenlabs>=1.0.0
+pydub>=0.25.1
+mutagen>=1.47.0          # citire metadate audio (durata exacta)
+
+# ── Interfata Web (Persoana 4) ──
+streamlit>=1.35.0
+
+# ── Utilitare comune ──
+python-dotenv>=1.0.0     # variabile de mediu (.env)
+requests>=2.31.0
