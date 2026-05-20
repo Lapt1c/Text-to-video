@@ -1,79 +1,75 @@
+
+import azure.cognitiveservices.speech as speechsdk
 import os
-from gtts import gTTS
-from mutagen.mp3 import MP3
+
+from dotenv import load_dotenv
+
+load_dotenv()
 
 
-def genereaza_audio_scene(structura_scene):
-    """
-    Primeste structura generata de LLM, creeaza fisierele audio pentru fiecare scena,
-    si adauga calea fisierului si durata exacta inapoi in dictionar.
-    """
-    # Cream folderul de destinatie daca nu exista (assets/audio)
-    audio_folder = os.path.join("assets", "audio")
-    os.makedirs(audio_folder, exist_ok=True)
-
-    print("=== START MODUL AUDIO ===")
-
-    # Parcurgem lista de scene din dictionar
-    for scena in structura_scene.get("scenes", []):
-        # Extragem datele din scena (presupunem cheile 'scena' pt numar si 'script' pt text)
-        numar_scena = scena.get("scena", 0)
-        script_text = scena.get("script", "")
-
-        if not script_text:
-            print(f"Avertisment: Scena {numar_scena} nu are script!")
-            continue
-
-        # TASK 2: Calea unde vom salva fisierul mp3
-        cale_mp3 = os.path.join(audio_folder, f"scene_{numar_scena}.mp3")
-
-        # TASK 1 & 2: Generare audio folosind gTTS (Google Text-to-Speech)
-        print(f"Generez audio pentru scena {numar_scena}...")
-        tts = gTTS(text=script_text, lang='ro')  # 'ro' pentru limba romana
-        tts.save(cale_mp3)
-
-        # TASK 3: Citirea duratei exacte a fisierului proaspat salvat
-        audio_info = MP3(cale_mp3)
-        durata = audio_info.info.length
-
-        # Actualizam dictionarul cu noile informatii
-        scena["audio_path"] = cale_mp3
-        scena["duration"] = round(durata, 3)  # Rotunjim la 3 zecimale (ex: 4.273)
-
-        print(f"[+] Salvat: {cale_mp3} | Durata: {scena['duration']} secunde")
-
-    print("=== MODUL AUDIO FINALIZAT ===")
-
-    # Returnam dictionarul actualizat catre fluxul principal (pipeline)
-    return structura_scene
+AZURE_SPEECH_KEY = os.getenv("AZURE_SPEECH_KEY")
+AZURE_REGION = os.getenv("AZURE_REGION")
 
 
-# ==========================================
-# TESTARE MODUL (Se executa doar daca rulezi direct acest fisier)
-# ==========================================
+def genereaza_audio_azure(text, cale_iesire):
+    speech_config = speechsdk.SpeechConfig(subscription=AZURE_SPEECH_KEY, region=AZURE_REGION)
+
+    speech_config.set_speech_synthesis_output_format(speechsdk.SpeechSynthesisOutputFormat.Audio16Khz32KBitRateMonoMp3)
+
+    speech_config.speech_synthesis_voice_name = 'ro-RO-AlinaNeural'
+
+
+    audio_config = speechsdk.audio.AudioOutputConfig(filename=cale_iesire)
+    synthesizer = speechsdk.SpeechSynthesizer(speech_config=speech_config, audio_config=audio_config)
+
+    result = synthesizer.speak_text_async(text).get()
+
+    if result.reason == speechsdk.ResultReason.SynthesizingAudioCompleted:
+        # Calculam durata automata din metadatele Azure
+        durata = result.audio_duration.total_seconds()
+        return durata
+    else:
+        print(f"Eroare Azure: {result.reason}")
+        return 0
+
+
+def genereaza_audio_scene(structura_json):
+    """Functia pe care o apeleaza main_pipeline.py"""
+    os.makedirs("assets/audio", exist_ok=True)
+
+    for scena in structura_json["scenes"]:
+        text = scena["script"]
+        cale_fisier = f"assets/audio/scene_{scena['scena']}.mp3"
+
+        print(f"Generare voce Azure pentru scena {scena['scena']}...")
+        durata = genereaza_audio_azure(text, cale_fisier)
+
+        scena["audio_path"] = cale_fisier
+        scena["duration"] = durata
+
+    return structura_json
+
+
 if __name__ == "__main__":
-    # Acesta este un mock-up (exemplu de date) exact cum iti va trimite Persoana 1
-    mock_data_de_la_persoana_1 = {
-        "titlu": "Prezentare Test",
+    date_test = {
+        "titlu": "Test Azure Neural Voice",
         "scenes": [
             {
                 "scena": 1,
-                "script": "Salut! Bine ai venit la prezentarea noului nostru proiect de inteligenta artificiala.",
-                "cuvinte_cheie": ["salut", "proiect"]
+                "script": "Salut! Aceasta este Alina, vocea neurală de la Microsoft Azure. Sun mult mai natural, nu-i așa?"
             },
             {
                 "scena": 2,
-                "script": "Acesta este un test pentru a verifica daca modulul audio functioneaza corect si sincronizeaza timpii.",
-                "cuvinte_cheie": ["test", "audio", "timp"]
+                "script": "Acum verificăm dacă durata este calculata corect pentru sincronizarea video."
             }
         ]
     }
 
-    # Rulam functia
-    rezultat_final = genereaza_audio_scene(mock_data_de_la_persoana_1)
+    print("=== TESTARE VOCE AZURE START ===")
+    rezultat = genereaza_audio_scene(date_test)
 
-    # Afisam rezultatul ca sa vedem daca au fost adaugate 'audio_path' si 'duration'
     import json
 
-    print("\nRezultat Output Dictionar:")
-    print(json.dumps(rezultat_final, indent=4))
+    print("\nRezultat Final JSON:")
+    print(json.dumps(rezultat, indent=4))
+    print("\n=== TESTARE FINALIZATA ===")

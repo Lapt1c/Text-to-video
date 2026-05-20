@@ -13,18 +13,14 @@ import json
 import os
 import sys
 
-
 # IMPORTURI DIN MODULELE ECHIPEI
-# (comentate pana cand fiecare isi termina modulul)
+# (Scoaterea de sub comentariu a modulelor pe masura ce sunt gata)
 
 # from nlp_module import proceseaza_text          # Persoana 1
-# from audio_module import genereaza_audio_scene  # Persoana 2
-from engine import genereaza_video_final          # Persoana 3 (noi)
-
-
+from audio_module import genereaza_audio_scene  # Persoana 2 (ACUM ACTIVAT)
+from engine import genereaza_video_final  # Persoana 3 (noi)
 
 # CONFIGURARE
-
 CONFIG = {
     "background_path": "assets/backgrounds/background_blue.png",
     "music_path": "assets/audio/background_music.mp3",
@@ -33,9 +29,7 @@ CONFIG = {
 }
 
 
-
 # FUNCTIE PRINCIPALA
-
 def ruleaza_pipeline(text_input: str) -> str:
     """
     Pipeline complet: text -> video .mp4
@@ -44,12 +38,6 @@ def ruleaza_pipeline(text_input: str) -> str:
     1. NLP (Persoana 1): text => structura JSON cu scene
     2. Audio (Persoana 2): script fiecare scena => .mp3 + durata
     3. Video (Persoana 3): scene + audio => .mp4 final
-
-    Args:
-        text_input: Textul introdus de utilizator (descriere produs/educational)
-
-    Returns:
-        Calea catre fisierul video generat
     """
 
     print("\n" + "=" * 60)
@@ -60,19 +48,17 @@ def ruleaza_pipeline(text_input: str) -> str:
     print("\n[ETAPA 1] Procesare NLP - segmentare text...")
 
     # Placeholder pana Persoana 1 termina nlp_module.py
-    # Inlocuieste cu: structura_scene = proceseaza_text(text_input)
     structura_scene = _placeholder_nlp(text_input)
 
     print(f"  ✓ {len(structura_scene['scenes'])} scene generate")
 
     #  ETAPA 2: Audio - Generare TTS pentru fiecare scena
-    print("\n[ETAPA 2] Generare audio TTS...")
+    print("\n[ETAPA 2] Generare audio TTS (Azure Alina)...")
 
-    # Placeholder pana Persoana 2 termina audio_module.py
-    # Inlocuieste cu: structura_scene = genereaza_audio_scene(structura_scene)
-    structura_scene = _placeholder_audio(structura_scene)
+    # AICI FOLOSIM MODULUL TAU REAL IN LOC DE PLACEHOLDER
+    structura_scene = genereaza_audio_scene(structura_scene)
 
-    print(f"  Audio generat pentru {len(structura_scene['scenes'])} scene")
+    print(f"  ✓ Audio generat pentru {len(structura_scene['scenes'])} scene")
 
     #  ETAPA 3: Video - Asamblare finala
     print("\n[ETAPA 3] Generare video final...")
@@ -80,13 +66,16 @@ def ruleaza_pipeline(text_input: str) -> str:
     # Convertim structura JSON in formatul asteptat de engine.py
     lista_scene_engine = []
     for scena in structura_scene["scenes"]:
+        # Rezolvam keyword-ul pentru iconita
         icon_path = _rezolva_iconita(scena.get("keyword", "generic"))
+
         lista_scene_engine.append({
-            "text":  scena.get("on_screen_text", scena.get("script", "")),
-            "icon":  icon_path,
+            "text": scena.get("on_screen_text", scena.get("script", "")),
+            "icon": icon_path,
             "audio": scena.get("audio_path", ""),
         })
 
+    # Apelam motorul video (Persoana 3)
     output_path = genereaza_video_final(
         lista_scene=lista_scene_engine,
         background_path=CONFIG["background_path"],
@@ -102,59 +91,42 @@ def ruleaza_pipeline(text_input: str) -> str:
     return output_path
 
 
-
 # PLACEHOLDER-URI (vor fi inlocuite cu modulele reale)
 
 def _placeholder_nlp(text: str) -> dict:
     """
     TEMPORAR: Returneaza un JSON de test.
-    VA FI INLOCUIT CU: from nlp_module import proceseaza_text
+    Am adaptat cheile (scena) sa se potriveasca cu modulul audio Azure.
     """
     print("  [!] Folosind placeholder NLP (Persoana 1 nu a terminat inca)")
     return {
         "titlu": "Prezentare Produs Demo",
         "scenes": [
             {
-                "scene_number": 1,
-                "script": "Bun venit la prezentarea noastra.",
+                "scena": 1,
+                "script": "Bun venit la prezentarea noastra. Acesta este primul test cu vocea Azure.",
                 "on_screen_text": "Bun Venit!",
-                "keyword": "welcome",
-                "audio_path": "assets/audio/test_s1.mp3",
-                "duration": 3.5
+                "keyword": "welcome"
             },
             {
-                "scene_number": 2,
-                "script": "Produsul nostru rezolva probleme complexe.",
+                "scena": 2,
+                "script": "Produsul nostru rezolva probleme complexe rapid si eficient.",
                 "on_screen_text": "Solutia Noastra",
-                "keyword": "solution",
-                "audio_path": "assets/audio/test_s2.mp3",
-                "duration": 4.0
+                "keyword": "solution"
             },
             {
-                "scene_number": 3,
-                "script": "Va multumim pentru atentie!",
+                "scena": 3,
+                "script": "Va multumim pentru atentie si va dorim o zi superba!",
                 "on_screen_text": "Multumim!",
-                "keyword": "thanks",
-                "audio_path": "assets/audio/test_s3.mp3",
-                "duration": 3.0
+                "keyword": "thanks"
             }
         ]
     }
 
 
-def _placeholder_audio(structura: dict) -> dict:
-    """
-    TEMPORAR: Presupune ca fisierele audio exista deja (din setup_assets.py).
-    VA FI INLOCUIT CU: from audio_module import genereaza_audio_scene
-    """
-    print("  [!] Folosind audio placeholder (Persoana 2 nu a terminat inca)")
-    return structura
-
-
 def _rezolva_iconita(keyword: str) -> str:
     """
     Cauta iconita pentru keyword. Daca nu exista, returneaza generica.
-    (Logica completa va fi in nlp_module.py - Persoana 1, Task 3)
     """
     cale = f"assets/icons/{keyword}.png"
     if os.path.exists(cale):
@@ -166,8 +138,7 @@ def _rezolva_iconita(keyword: str) -> str:
 if __name__ == "__main__":
     text_demo = """
     Aplicatia noastra revolutioneaza modul in care echipele de produs comunica ideile.
-    Prin inteligenta artificiala, transformam descrieri text in videoclipuri animate
-    profesionale in cateva minute. Ideal pentru prezentari stakeholder si continut educational.
+    Prin inteligenta artificiala, transformam descrieri text in videoclipuri animate.
     """
 
     try:
