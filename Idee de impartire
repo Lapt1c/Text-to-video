@@ -4,7 +4,4 @@ Colegul "Tehnic/Backend" (Audio & Data): El se va ocupa de transformarea textulu
 
 Colegul "Vizual" (Video Engine): El e cel care va scrie codul care "lipește" sunetul de imagini. El va folosi o librărie numită MoviePy.
 
-Colegul "Interfață/UX" (Interfața): El face site-ul unde utilizatorul pune textul și apasă "Generate". Recomandă-i să folosească Streamlit (se învață în 2 ore).
-
-
-https://gemini.google.com/share/3d5ec3728f32
+Colegul "Interfață/UX" (Interfața): El face site-ul unde utilizatorul pune textul și apasă "Generate". Se folosește Streamlit .
