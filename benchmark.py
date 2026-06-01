@@ -113,7 +113,7 @@ def ruleaza_benchmark():
     print(f"    • Randare Video:       {timp_video:.2f}s ({(timp_video/timp_total_pipeline)*100:.1f}%)")
     print("█" * 65 + "\n")
 
-
+#
 if __name__ == "__main__":
     try:
         ruleaza_benchmark()
