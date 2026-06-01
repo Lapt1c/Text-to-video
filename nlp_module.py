@@ -1,5 +1,3 @@
-import json
-
 import requests
 import torch
 from unsloth import FastLanguageModel
@@ -51,7 +49,7 @@ def proceseaza_text(raw_input, model, tokenizer):
           "scene_number": 1,
           "script": "Textul narativ citit de voce. Acesta trebuie să fie format din 2 sau 3 propoziții coerente și atractive.",
           "on_screen_text": "Text scurt pentru ecran",
-          "keyword": "history",
+          "keyword": "istorie",
           "audio_path": "",
           "duration": 0.0
         }
@@ -89,13 +87,13 @@ def proceseaza_text(raw_input, model, tokenizer):
 
 def genereaza_script_prin_cloud(subiect_video):
     # URL-ul primit de la localtunnel în Colab (se schimbă de fiecare dată când repornești Colab-ul)
-    URL_SERVER_COLAB = "https://https://purple-hoops-sleep.loca.lt/generate"
+    URL_SERVER_COLAB = "https://purple-hoops-sleep.loca.lt/generate"
 
     # Payload-ul exact în formatul pe care îl așteaptă FastAPI (clasa ScriptRequest)
     date_trimise = {"prompt": subiect_video}
 
     try:
-        print(f"🧠 Trimit subiectul '{subiect_video}' către procesare în Cloud GPU...")
+        print(f" Trimit subiectul '{subiect_video}' către procesare în Cloud GPU...")
 
         # Facem cererea HTTP POST către serverul din Colab
         raspuns = requests.post(URL_SERVER_COLAB, json=date_trimise, timeout=30)
@@ -106,11 +104,11 @@ def genereaza_script_prin_cloud(subiect_video):
             script_curat = date_primite["script"]
             return script_curat
         else:
-            print(f"❌ Eroare server ({raspuns.status_code}): {raspuns.text}")
+            print(f" Eroare server ({raspuns.status_code}): {raspuns.text}")
             return None
 
     except Exception as e:
-        print(f"❌ Nu m-am putut conecta la serverul din Colab: {e}")
+        print(f" Nu m-am putut conecta la serverul din Colab: {e}")
         return None
 
 rezultat = genereaza_script_prin_cloud("Satelitii artificiali ai Pamantului")

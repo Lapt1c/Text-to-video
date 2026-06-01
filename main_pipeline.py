@@ -1,3 +1,5 @@
+
+
 """
 main_pipeline.py - Orchestratorul Principal al Proiectului
 =========================================================
@@ -8,17 +10,15 @@ Leaga toate modulele echipei:
 
 Ruleaza cu: python main_pipeline.py
 """
-
-import json
 import os
 import sys
 
-# IMPORTURI DIN MODULELE ECHIPEI
-# (Scoaterea de sub comentariu a modulelor pe masura ce sunt gata)
-
-# from nlp_module import proceseaza_text          # Persoana 1
 from audio_module import genereaza_audio_scene  # Persoana 2 (ACUM ACTIVAT)
 from engine import genereaza_video_final  # Persoana 3 (noi)
+from nlp_module_2 import proceseaza_text  # Persoana 1
+
+# IMPORTURI DIN MODULELE ECHIPEI
+# (Scoaterea de sub comentariu a modulelor pe masura ce sunt gata)
 
 # CONFIGURARE
 CONFIG = {
@@ -48,7 +48,8 @@ def ruleaza_pipeline(text_input: str) -> str:
     print("\n[ETAPA 1] Procesare NLP - segmentare text...")
 
     # Placeholder pana Persoana 1 termina nlp_module.py
-    structura_scene = _placeholder_nlp(text_input)
+    #structura_scene = _placeholder_nlp(text_input)
+    structura_scene = proceseaza_text(text_input)
 
     print(f"  ✓ {len(structura_scene['scenes'])} scene generate")
 
@@ -147,3 +148,4 @@ if __name__ == "__main__":
     except Exception as e:
         print(f"\n Eroare pipeline: {e}")
         sys.exit(1)
+
