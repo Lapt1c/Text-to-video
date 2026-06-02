@@ -1,33 +1,210 @@
-2. Text to AI Video Animation Tool for product teams and educational content
-Scop
-Dezvoltarea unui sistem inteligent bazat pe modele de limbaj de mari dimensiuni (LLM) care transformă descrieri textuale structurate ale unor produse sau conținut educațional în videoclipuri animate scurte, prin conversie automată text‑în‑script, împărțire logică pe scene, generare de narațiune audio și sincronizare vizuală, cu scopul de a sprijini comunicarea eficientă a ideilor și facilitarea proceselor de învățare. Accentul proiectului este pe proiectarea și integrarea unui pipeline inteligent, nu pe producția de animații complexe sau modele video generative
+---
+base_model: unsloth/qwen2.5-7b-instruct-unsloth-bnb-4bit
+library_name: peft
+pipeline_tag: text-generation
+tags:
+- base_model:adapter:unsloth/qwen2.5-7b-instruct-unsloth-bnb-4bit
+- lora
+- sft
+- transformers
+- trl
+- unsloth
+---
 
-Ideea de baza
-Dezvoltarea unui sistem inteligent care permite introducerea unui rezumat text al obiectivelor produsului, personelor și funcționalităților într-un sistem de animații video bazat pe inteligență artificială. Instrumentul ar genera un scurt videoclip animat care explică obiectivul general și propunerea de valoare a produsului. Acest lucru ar permite echipelor de business să socializeze ideile și să obțină acordul părților interesate mai devreme în ciclul de dezvoltare. De asemenea, se aliniază cu abordările agile de design thinking aplicate în dezvoltarea de produse. Există valoare suplimentară în utilizarea acestui instrument pentru crearea de conținut educațional și de învățare, transformând instrucțiunile bazate pe text în videoclipuri ușor de înțeles de 2–3 minute. Soluția ar putea extinde capabilitățile de tip AI chat cu un serviciu de generare și adnotare video (similar ca concept cu instrumente de povestire vizuală precum Pictionary). Aplicația ar putea fi comparabilă cu platforme precum pictory.ai, fliki.ai, animaker.com sau veed.io.
+# Model Card for Model ID
 
-TODOlist
-Funcționalități cheie
+<!-- Provide a quick summary of what the model is/does. -->
 
-Conversie Text‑în‑Script cu împărțire pe scene de bază- Instrumentul va prelua un input text structurat (de ex., descrierea unui produs sau pași educaționali) și va realiza automat:
-Rezumarea conținutului
-Împărțirea acestuia în 5–8 scene logice
-Generarea unui scurt script de narațiune pentru fiecare scenă
-Generare de animații pe baza unor șabloane - În loc de animații complet dinamice, sistemul va folosi șabloane video predefinite (ex.: stil whiteboard, prezentare tip slide, animație simplă cu iconițe). Instrumentul va:
-Asocia fiecare scenă generată cu un slide dintr-un șablon
-Insera suprapuneri de text
-Adăuga iconițe/imagini stock de bază relevante pentru cuvintele cheie
-Aplica tranziții simple
-Narațiune Text‑to‑Speech + Subtitrări - Sistemul va:
-Converti scriptul generat în audio folosind o API de tip text‑to‑speech
-Genera automat subtitrări (fișier SRT)
-Sincroniza durata narațiunii cu durata fiecărei scene
-Bibliografie
-Devlin, J., Chang, M.‑W., Lee, K., & Toutanova, K. (2019). BERT: Pre‑training of deep bidirectional transformers for language understanding. Proceedings of the 2019 Conference of the North American Chapter of the Association for Computational Linguistics (NAACL‑HLT), 4171–4186. https://doi.org/10.18653/v1/N19-1423
 
-Jurafsky, D., & Martin, J. H. (2023). Speech and language processing (3rd ed., draft). Stanford University. https://web.stanford.edu/~jurafsky/slp3/
 
-Liu, Y., et al. (2019). Text summarization with pretrained encoders. Proceedings of EMNLP‑IJCNLP 2019, 3730–3740. https://arxiv.org/abs/1908.08345
+## Model Details
 
-Radford, A., et al. (2019). Language models are unsupervised multitask learners. OpenAI Technical Report. https://cdn.openai.com/better-language-models/language_models_are_unsupervised_multitask_learners.pdf
+### Model Description
 
-Reimers, N., & Gurevych, I. (2019). Sentence‑BERT: Sentence embeddings using Siamese BERT‑networks. Proceedings of the 2019 Conference on Empirical Methods in Natural Language Processing. https://arxiv.org/abs/1908.10084
+<!-- Provide a longer summary of what this model is. -->
+
+
+
+- **Developed by:** [More Information Needed]
+- **Funded by [optional]:** [More Information Needed]
+- **Shared by [optional]:** [More Information Needed]
+- **Model type:** [More Information Needed]
+- **Language(s) (NLP):** [More Information Needed]
+- **License:** [More Information Needed]
+- **Finetuned from model [optional]:** [More Information Needed]
+
+### Model Sources [optional]
+
+<!-- Provide the basic links for the model. -->
+
+- **Repository:** [More Information Needed]
+- **Paper [optional]:** [More Information Needed]
+- **Demo [optional]:** [More Information Needed]
+
+## Uses
+
+<!-- Address questions around how the model is intended to be used, including the foreseeable users of the model and those affected by the model. -->
+
+### Direct Use
+
+<!-- This section is for the model use without fine-tuning or plugging into a larger ecosystem/app. -->
+
+[More Information Needed]
+
+### Downstream Use [optional]
+
+<!-- This section is for the model use when fine-tuned for a task, or when plugged into a larger ecosystem/app -->
+
+[More Information Needed]
+
+### Out-of-Scope Use
+
+<!-- This section addresses misuse, malicious use, and uses that the model will not work well for. -->
+
+[More Information Needed]
+
+## Bias, Risks, and Limitations
+
+<!-- This section is meant to convey both technical and sociotechnical limitations. -->
+
+[More Information Needed]
+
+### Recommendations
+
+<!-- This section is meant to convey recommendations with respect to the bias, risk, and technical limitations. -->
+
+Users (both direct and downstream) should be made aware of the risks, biases and limitations of the model. More information needed for further recommendations.
+
+## How to Get Started with the Model
+
+Use the code below to get started with the model.
+
+[More Information Needed]
+
+## Training Details
+
+### Training Data
+
+<!-- This should link to a Dataset Card, perhaps with a short stub of information on what the training data is all about as well as documentation related to data pre-processing or additional filtering. -->
+
+[More Information Needed]
+
+### Training Procedure
+
+<!-- This relates heavily to the Technical Specifications. Content here should link to that section when it is relevant to the training procedure. -->
+
+#### Preprocessing [optional]
+
+[More Information Needed]
+
+
+#### Training Hyperparameters
+
+- **Training regime:** [More Information Needed] <!--fp32, fp16 mixed precision, bf16 mixed precision, bf16 non-mixed precision, fp16 non-mixed precision, fp8 mixed precision -->
+
+#### Speeds, Sizes, Times [optional]
+
+<!-- This section provides information about throughput, start/end time, checkpoint size if relevant, etc. -->
+
+[More Information Needed]
+
+## Evaluation
+
+<!-- This section describes the evaluation protocols and provides the results. -->
+
+### Testing Data, Factors & Metrics
+
+#### Testing Data
+
+<!-- This should link to a Dataset Card if possible. -->
+
+[More Information Needed]
+
+#### Factors
+
+<!-- These are the things the evaluation is disaggregating by, e.g., subpopulations or domains. -->
+
+[More Information Needed]
+
+#### Metrics
+
+<!-- These are the evaluation metrics being used, ideally with a description of why. -->
+
+[More Information Needed]
+
+### Results
+
+[More Information Needed]
+
+#### Summary
+
+
+
+## Model Examination [optional]
+
+<!-- Relevant interpretability work for the model goes here -->
+
+[More Information Needed]
+
+## Environmental Impact
+
+<!-- Total emissions (in grams of CO2eq) and additional considerations, such as electricity usage, go here. Edit the suggested text below accordingly -->
+
+Carbon emissions can be estimated using the [Machine Learning Impact calculator](https://mlco2.github.io/impact#compute) presented in [Lacoste et al. (2019)](https://arxiv.org/abs/1910.09700).
+
+- **Hardware Type:** [More Information Needed]
+- **Hours used:** [More Information Needed]
+- **Cloud Provider:** [More Information Needed]
+- **Compute Region:** [More Information Needed]
+- **Carbon Emitted:** [More Information Needed]
+
+## Technical Specifications [optional]
+
+### Model Architecture and Objective
+
+[More Information Needed]
+
+### Compute Infrastructure
+
+[More Information Needed]
+
+#### Hardware
+
+[More Information Needed]
+
+#### Software
+
+[More Information Needed]
+
+## Citation [optional]
+
+<!-- If there is a paper or blog post introducing the model, the APA and Bibtex information for that should go in this section. -->
+
+**BibTeX:**
+
+[More Information Needed]
+
+**APA:**
+
+[More Information Needed]
+
+## Glossary [optional]
+
+<!-- If relevant, include terms and calculations in this section that can help readers understand the model or model card. -->
+
+[More Information Needed]
+
+## More Information [optional]
+
+[More Information Needed]
+
+## Model Card Authors [optional]
+
+[More Information Needed]
+
+## Model Card Contact
+
+[More Information Needed]
+### Framework versions
+
+- PEFT 0.19.1
