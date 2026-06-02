@@ -7,7 +7,7 @@
       <excludeFolder url="file://$MODULE_DIR$/modele_salvate" />
       <excludeFolder url="file://$MODULE_DIR$/models" />
     </content>
-    <orderEntry type="jdk" jdkName="Python 3.12 (DevNetwork)" jdkType="Python SDK" />
+    <orderEntry type="jdk" jdkName="Python 3.13 (Text-to-video)" jdkType="Python SDK" />
     <orderEntry type="sourceFolder" forTests="false" />
   </component>
 </module>
