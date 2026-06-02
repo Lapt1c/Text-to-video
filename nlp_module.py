@@ -1,131 +1,127 @@
-import os
-import os
+import json
+
+import requests
 import torch
-from dotenv import load_dotenv
-from openai import OpenAI
-from transformers import T5Tokenizer, T5ForConditionalGeneration
+from unsloth import FastLanguageModel
 
-load_dotenv(override=True)
-client = OpenAI(api_key=os.getenv("OPENAI_API_KEY"))
-model_local_procesare = os.getenv("MODEL_LOCAL")
-tokenizer = T5Tokenizer.from_pretrained(model_local_procesare)
-model = T5ForConditionalGeneration.from_pretrained(model_local_procesare)
+model, tokenizer = FastLanguageModel.from_pretrained(
+    model_name = "unsloth/Qwen2.5-7B-Instruct",
+    max_seq_length = 1024,
+    load_in_4bit = True,
+    device_map = "cuda"
+)
 
-def trunchiaza_local(user_input:str=""):
-    return "Vorbeste despre CS1.6"
+model.load_adapter("model_video_scripter_v1")
 
+FastLanguageModel.for_inference(model)
 
-def modereaza_continut(user_input: str = ""):
-    if not user_input or user_input.strip() == "":
-        raise ValueError("Input gol primit de la user")
+def proceseaza_text(raw_input, model, tokenizer):
+    torch.cuda.empty_cache()
+    raw_input = f"generate script for video:{raw_input}"
+    if len(raw_input) < 50:
+        context_detectat = (
+            "\nContext identificat: Educațional / Învățare rapidă.\n"
+            "Directivă: Extinde acest subiect scurt într-o lecție interactivă și captivantă pentru public."
+        )
+    else:
+        context_detectat = "\nContext identificat: Subiect detaliat furnizat de utilizator."
 
-    prompt_sablon = os.getenv("PROMPT_MODERARE")
+    input_final = f"{raw_input}{context_detectat}"
 
-    if not prompt_sablon:
-        raise ValueError("Nu am găsit variabila PROMPT_MODERARE în fișierul .env!")
+    system_instruction = """Ești un expert strict în redactarea de scripturi video.
+    Răspunzi EXCLUSIV în format JSON valid, fără alte texte introductive sau concluzii.
 
-    prompt_final = prompt_sablon.replace("[USER_INPUT_PLACEHOLDER]", user_input.strip())
+    CRUCIAL - PROCES DE GÂNDIRE:
+    Înainte de a genera scenele, ești OBLIGAT să completezi câmpul "plan_general_scenariu".
+    Acolo vei scrie un rezumat complet, logic și cursiv al întregului videoclip (povestea cap-coadă), bazându-te pe subiect.
 
-    decizie_response = client.responses.create(
-        model="gpt-5.4-mini",
-        input=prompt_final,
-        store=False,
+    REGULI STRICTE DE CONȚINUT:
+    1. Generează obligatoriu între MINIM 5 și MAXIMUM 8 scene în vectorul "scenes".
+    2. "script": Textul narativ citit de voce trebuie să conțină 2-3 propoziții clare, naturale, în limba română impecabilă și istoric/factual corecte.
+    3. "on_screen_text": Text scurt afișat pe ecran, în română, care să aibă MAXIMUM 8 cuvinte.
+    4. "keyword": OBLIGATORIU un singur cuvânt, STRICT ÎN LIMBA ROMANA, care descrie vizual scena (ex: bani, utilizator, perioada, ecuatie, programare, masina).
+    5. "audio_path" trebuie să fie string gol "", iar "duration" trebuie să fie FIX 0.0 (vor fi completate de echipa de producție).
+
+    Structura JSON-ului TREBUIE să fie exact aceasta:
+    {
+      "plan_general_scenariu": "Aici scrii tot firul narativ complet și desfășurat al videoclipului.",
+      "titlu": "Titlul videoclipului",
+      "scenes": [
+        {
+          "scene_number": 1,
+          "script": "Textul narativ citit de voce. Acesta trebuie să fie format din 2 sau 3 propoziții coerente și atractive.",
+          "on_screen_text": "Text scurt pentru ecran",
+          "keyword": "history",
+          "audio_path": "",
+          "duration": 0.0
+        }
+      ]
+    }"""
+
+    prompt_formatat = (
+        f"<|im_start|>system\n{system_instruction}<|im_end|>\n"
+        f"<|im_start|>user\n{input_final}<|im_end|>\n"
+        f"<|im_start|>assistant\n"
     )
 
-    status = decizie_response.output_text.strip().upper()
+    inputs = tokenizer([prompt_formatat], return_tensors="pt").to("cuda")
 
-    if "RESPINS" in status:
-        return "Prompt-ul a fost respins. Conținut interzis."
+    outputs = model.generate(
+        **inputs,
+        max_new_tokens=550,
+        use_cache=True,
+        temperature=0.1,
+        top_p=0.9,
+        repetition_penalty=1.2,
+        eos_token_id=tokenizer.eos_token_id
+    )
 
-    return "OK"
-def trunchiaza_text(text:str=""):
-    if not text or text.strip() == "":
-        raise ValueError("Input gol primit de la user")
-    prompt_complet = f"""Ai textul primite de la user,trunchiaza acest text pana la maxim 3000 de caractere
-                       TEXT_USER_DE_PROCESAT:
-                        <TEXT_USER>
-                        {text.strip()}
-                        </TEXT_USER>
-                       """
+    prompt_length = inputs.input_ids.shape[1]
+    generated_tokens = outputs[0][prompt_length:]
+    rezultat_text = tokenizer.decode(generated_tokens, skip_special_tokens=True)
+
+    return rezultat_text.strip()
+
+# --- MOD DE UTILIZARE ---
+# Acum, când vrei să generezi, doar apelezi:
+# script_json = genereaza_script_video("Vorbește despre cum funcționează sateliții", model, tokenizer)
+# print(script_json)
+
+import requests
+
+
+def genereaza_script_prin_cloud(subiect_video):
+    # Pune aici link-ul proaspăt generat de localtunnel în Colab!
+    URL_SERVER_COLAB = "https://scriptul-meu-unic-og.loca.lt/generate"
+
+    date_trimise = {"prompt": subiect_video}
+    headers = {
+        "Content-Type": "application/json",
+        "Bypass-Tunnel-Reminder": "true"
+    }
+
     try:
-        response = client.responses.create(
-            model="gpt-5.4-mini",
-            input=prompt_complet,
-            store=True,
-        )
-        return response.output_text
+        print(f"🧠 Trimit subiectul '{subiect_video}' către procesare în Cloud GPU...")
+
+        # AM MĂRIT TIMEOUT-UL LA 120 SECUNDE ca să aibă timp modelul să scrie tot JSON-ul
+        raspuns = requests.post(URL_SERVER_COLAB, json=date_trimise, headers=headers, timeout=200)
+
+        if raspuns.status_code == 200:
+            date_primite = raspuns.json()
+            return date_primite.get("script", "Nu s-a găsit cheia 'script'")
+        else:
+            return f"❌ Eroare server ({raspuns.status_code}): {raspuns.text}"
+
     except Exception as e:
-        print(f'A puscat openAI din cauza exceptiei {e}')
-        return trunchiaza_local(user_input=text)
-def proceseaza_local(user_input:str=""):
-    if len(user_input) > 3000:
-        user_input = trunchiaza_text(user_input)
+        return f"❌ Nu m-am putut conecta la serverul din Colab: {e}"
 
-    input_t5 = f"segment and script: {user_input.strip()}"
 
-    inputs = tokenizer(input_t5, return_tensors="pt", max_length=512, truncation=True)
-    inputs = {k: v.to(model.device) for k, v in inputs.items()}
-
-    with torch.no_grad():
-        outputs = model.generate(
-            **inputs,
-            max_length=300,
-            num_beams=4,
-            repetition_penalty=1.2
-        )
-
-    t5_output = tokenizer.decode(outputs[0], skip_special_tokens=True)
-
-    print("Răspuns generat cu succes de T5 local!")
-    return t5_output
-def proceseaza_text(user_input: str = ""):
-    if not user_input or user_input.strip() == "":
-        raise ValueError("Input gol primit de la user")
-    moderare = modereaza_continut(user_input)
-    print(f"Rezultatul dupa moderare {moderare}")
-    if "Respins" in moderare or "respins" in moderare:
-        raise ValueError("CONTINUTUL INCALCA POLITICILE NOASTRE DE BRAIN ROT")
-    if len(user_input) > 3000:
-        user_input = trunchiaza_text()
-    try:
-            sablon_prompt = """Esti un asistent specializat in crearea de scripturi pentru videoclipuri.
-            Task-ul tau este sa primesti un text Brut si sa il transformi intr-o structura JSON cu 5-8 scene.
-        
-            REGULI STRICTE:
-            1. Raspunde DOAR cu JSON valid.
-            2. Nu adauga text in plus (fara saluturi, fara explicatii).
-            3. NU folosi marcaje de cod de tipul ```json sau ```. Intoarce textul JSON pur.
-            4. NU umbla la duration, las-o pe zero.
-        
-            Structura JSON obligatorie pe care trebuie sa o respecti:
-            {
-                "titlu": "Titlul videoclipului",
-                "scenes": [
-                    {
-                        "scene_number": 1,
-                        "script": "Descrierea vizuala a scenei",
-                        "on_screen_text": "Textul care apare pe ecran",
-                        "keyword": "Cuvant cheie principal",
-                        "audio_path": "",
-                        "duration": 0.0
-                    }
-                ]
-            }
-        
-            TEXT_USER_DE_PROCESAT:
-            <TEXT_USER>
-            [USER_INPUT_TEXT]
-            </TEXT_USER>"""
-
-            prompt_complet = sablon_prompt.replace("[USER_INPUT_TEXT]", user_input.strip())
-
-            response = client.responses.create(
-                model="gpt-5.4-mini",
-                input=prompt_complet,
-                store=True,
-            )
-            return response.output_text
-    except Exception as e:
-        print(f" OpenAI a pușcat ({e}). Redirecționez pe T5-Base local...")
-        return proceseaza_local(user_input)
-print(proceseaza_text("Dacia logan"))
+if __name__ == "__main__":
+    rezultat = genereaza_script_prin_cloud("Regele Mihai 1 al Romaniei")
+    if rezultat:
+        print("\n=== SCRIPT PRIMIT DIN COLAB ===")
+        print(rezultat)
+rezultat = genereaza_script_prin_cloud("Satelitii artificiali ai Pamantului")
+if rezultat:
+        print("\n=== SCRIPT PRIMIT DIN COLAB ===")
+        print(rezultat)
