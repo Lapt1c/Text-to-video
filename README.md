@@ -1,210 +1,83 @@
+# 🎬 AI Video Animation Tool
+
+![Python Version](https://img.shields.io/badge/python-3.9%2B-blue.svg)
+![Streamlit](https://img.shields.io/badge/Streamlit-FF4B4B?style=flat&logo=Streamlit&logoColor=white)
+![Azure](https://img.shields.io/badge/azure-%230072C6.svg?style=flat&logo=microsoftazure&logoColor=white)
+![HuggingFace](https://img.shields.io/badge/%F0%9F%A4%97%20Hugging%20Face-Models-orange)
+
+Un sistem inteligent, bazat pe microservicii și modele de limbaj de mari dimensiuni (LLM), capabil să transforme descrieri textuale nestructurate în videoclipuri animate scurte, sincronizate perfect cu o narațiune audio generată prin Inteligență Artificială. 
+
+Proiectul este gândit pentru a ajuta echipele de business (Agile) și creatorii de conținut educațional să valideze vizual idei în timp record.
+
 ---
-base_model: unsloth/qwen2.5-7b-instruct-unsloth-bnb-4bit
-library_name: peft
-pipeline_tag: text-generation
-tags:
-- base_model:adapter:unsloth/qwen2.5-7b-instruct-unsloth-bnb-4bit
-- lora
-- sft
-- transformers
-- trl
-- unsloth
+
+## ✨ Funcționalități Principale
+
+* 🧠 **Procesare NLP (Text-to-Script):** Rezumă și segmentează inputul utilizatorului în scene logice folosind un model LLM (ex: Qwen 2.5) hostat în cloud.
+* 🎙️ **Sinteză Vocală Neurală (Azure TTS):** Generează voce naturală în limba română și calculează timpii exacți de sincronizare (*timestamps*) pentru fiecare cuvânt.
+* 🎥 **Asamblare Video Dinamică:** Asamblează automat cadrele (text on-screen, fundaluri, muzică și iconițe mapate contextual) folosind `MoviePy`.
+* 📊 **Telemetrie și Benchmark:** Modul dedicat pentru calculul timpilor de procesare (RTF) și analiza gâtuirilor (Bottleneck Analysis).
+* 🧪 **Evaluare Lingvistică:** Calcul automat al scorurilor BLEU, SARI și Perplexity pentru a măsura performanța științifică a modelului LLM.
+
 ---
 
-# Model Card for Model ID
+## 🏗️ Arhitectura Sistemului
 
-<!-- Provide a quick summary of what the model is/does. -->
+Sistemul utilizează o arhitectură de tip pipeline hibrid (Local + Cloud):
 
+1. **Frontend / UI (Local):** Aplicație web dezvoltată cu `Streamlit`.
+2. **Motor Cognitiv (Cloud):** API conectat la Google Colab (via Localtunnel) pentru inferență LLM pe GPU.
+3. **Modul Audio (Cloud):** Integrare cu Microsoft Azure Cognitive Speech Services.
+4. **Motor Video (Local):** Randare compusă din elemente vizuale folosind `Pillow` și `MoviePy`.
 
+---
 
-## Model Details
+## 🚀 Instalare și Configurare
 
-### Model Description
+### 1. Clonarea repository-ului
+```bash
+git clone [https://github.com/username-ul-tau/nume-repo.git](https://github.com/username-ul-tau/nume-repo.git)
+cd nume-repo
 
-<!-- Provide a longer summary of what this model is. -->
+2. Crearea mediului virtual și instalarea dependențelor
 
 
+# Creare mediu virtual
+python -m venv .venv
 
-- **Developed by:** [More Information Needed]
-- **Funded by [optional]:** [More Information Needed]
-- **Shared by [optional]:** [More Information Needed]
-- **Model type:** [More Information Needed]
-- **Language(s) (NLP):** [More Information Needed]
-- **License:** [More Information Needed]
-- **Finetuned from model [optional]:** [More Information Needed]
+# Activare (Windows)
+.venv\Scripts\activate
 
-### Model Sources [optional]
+# Instalare pachete necesare
+pip install streamlit moviepy Pillow python-dotenv azure-cognitiveservices-speech transformers evaluate torch nltk sacrebleu sacremoses
+ ```
 
-<!-- Provide the basic links for the model. -->
 
-- **Repository:** [More Information Needed]
-- **Paper [optional]:** [More Information Needed]
-- **Demo [optional]:** [More Information Needed]
+3. Configurarea Variabilelor de Mediu
 
-## Uses
 
-<!-- Address questions around how the model is intended to be used, including the foreseeable users of the model and those affected by the model. -->
+```bash
+AZURE_SPEECH_KEY=cheia_ta_secreta_aici
+AZURE_REGION=germanywestcentral
+```
 
-### Direct Use
-
-<!-- This section is for the model use without fine-tuning or plugging into a larger ecosystem/app. -->
-
-[More Information Needed]
-
-### Downstream Use [optional]
-
-<!-- This section is for the model use when fine-tuned for a task, or when plugged into a larger ecosystem/app -->
-
-[More Information Needed]
-
-### Out-of-Scope Use
-
-<!-- This section addresses misuse, malicious use, and uses that the model will not work well for. -->
-
-[More Information Needed]
-
-## Bias, Risks, and Limitations
-
-<!-- This section is meant to convey both technical and sociotechnical limitations. -->
-
-[More Information Needed]
-
-### Recommendations
-
-<!-- This section is meant to convey recommendations with respect to the bias, risk, and technical limitations. -->
-
-Users (both direct and downstream) should be made aware of the risks, biases and limitations of the model. More information needed for further recommendations.
-
-## How to Get Started with the Model
-
-Use the code below to get started with the model.
-
-[More Information Needed]
-
-## Training Details
-
-### Training Data
-
-<!-- This should link to a Dataset Card, perhaps with a short stub of information on what the training data is all about as well as documentation related to data pre-processing or additional filtering. -->
-
-[More Information Needed]
-
-### Training Procedure
-
-<!-- This relates heavily to the Technical Specifications. Content here should link to that section when it is relevant to the training procedure. -->
-
-#### Preprocessing [optional]
-
-[More Information Needed]
-
-
-#### Training Hyperparameters
-
-- **Training regime:** [More Information Needed] <!--fp32, fp16 mixed precision, bf16 mixed precision, bf16 non-mixed precision, fp16 non-mixed precision, fp8 mixed precision -->
-
-#### Speeds, Sizes, Times [optional]
-
-<!-- This section provides information about throughput, start/end time, checkpoint size if relevant, etc. -->
-
-[More Information Needed]
-
-## Evaluation
-
-<!-- This section describes the evaluation protocols and provides the results. -->
-
-### Testing Data, Factors & Metrics
-
-#### Testing Data
-
-<!-- This should link to a Dataset Card if possible. -->
-
-[More Information Needed]
-
-#### Factors
-
-<!-- These are the things the evaluation is disaggregating by, e.g., subpopulations or domains. -->
-
-[More Information Needed]
-
-#### Metrics
-
-<!-- These are the evaluation metrics being used, ideally with a description of why. -->
-
-[More Information Needed]
-
-### Results
-
-[More Information Needed]
-
-#### Summary
-
-
-
-## Model Examination [optional]
-
-<!-- Relevant interpretability work for the model goes here -->
-
-[More Information Needed]
-
-## Environmental Impact
-
-<!-- Total emissions (in grams of CO2eq) and additional considerations, such as electricity usage, go here. Edit the suggested text below accordingly -->
-
-Carbon emissions can be estimated using the [Machine Learning Impact calculator](https://mlco2.github.io/impact#compute) presented in [Lacoste et al. (2019)](https://arxiv.org/abs/1910.09700).
-
-- **Hardware Type:** [More Information Needed]
-- **Hours used:** [More Information Needed]
-- **Cloud Provider:** [More Information Needed]
-- **Compute Region:** [More Information Needed]
-- **Carbon Emitted:** [More Information Needed]
-
-## Technical Specifications [optional]
-
-### Model Architecture and Objective
-
-[More Information Needed]
-
-### Compute Infrastructure
-
-[More Information Needed]
-
-#### Hardware
-
-[More Information Needed]
-
-#### Software
-
-[More Information Needed]
-
-## Citation [optional]
-
-<!-- If there is a paper or blog post introducing the model, the APA and Bibtex information for that should go in this section. -->
-
-**BibTeX:**
-
-[More Information Needed]
-
-**APA:**
-
-[More Information Needed]
-
-## Glossary [optional]
-
-<!-- If relevant, include terms and calculations in this section that can help readers understand the model or model card. -->
-
-[More Information Needed]
-
-## More Information [optional]
-
-[More Information Needed]
-
-## Model Card Authors [optional]
-
-[More Information Needed]
-
-## Model Card Contact
-
-[More Information Needed]
-### Framework versions
-
-- PEFT 0.19.1
+💻 Mod de Utilizare
+1. Pornirea Aplicației Principale (Interfața Web)
+Aplicația principală trebuie pornită prin serverul Streamlit:
+```bash
+streamlit run main_app.py
+```
+📦 Proiect-Text-To-Video
+```bash
+ ┣ 📂 assets/              # Resurse media (iconițe, fundaluri, muzică)
+ ┣ 📂 output/              # Fșierele video finale (.mp4) și subtitrările (.srt)
+ ┣ 📜 main_app.py          # Interfața utilizator (Streamlit Frontend)
+ ┣ 📜 main_pipeline.py     # Orchestratorul care leagă toate modulele
+ ┣ 📜 nlp_module.py        # Conectarea la LLM și procesarea textului
+ ┣ 📜 audio_module.py      # Integrarea Azure TTS
+ ┣ 📜 engine.py            # Motorul de randare video (MoviePy)
+ ┣ 📜 benchmark.py         # Modulul de telemetrie (Performanță / RTF)
+ ┣ 📜 evaluare_metrice.py  # Modulul de evaluare academică (BLEU, SARI)
+ ┣ 📜 .env                 # Fișierul cu secrete și API Keys (ascuns)
+ ┗ 📜 README.md            # Documentația proiectului
+```
